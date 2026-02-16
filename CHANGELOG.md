@@ -1,4 +1,4 @@
-[← README](README.md) 
+[← README](../temp_docs/ACME-oneM2M-CSE/README.md) 
 
 
 # Changelog
@@ -819,4 +819,4 @@ Thanks to KyeongHo!
 ## [0.1.0] - 2020-02-09
 - First release
 
-[← README](README.md) 
+[← README](../temp_docs/ACME-oneM2M-CSE/README.md) 

@@ -1,4 +1,4 @@
-[← README](../../README.md) 
+[← README](../../../temp_docs/ACME-oneM2M-CSE/README.md) 
 
 # Notification Server
 
@@ -52,4 +52,4 @@ is enabled.
 
 	python3 notificationServer.py --mqtt --mqtt-address mqttAddress --mqtt-username mqttUser --mqtt-password mqttPassword --mqtt-useTLS --mqtt-caFile caFile --mqtt-certfile certFile -- mqtt-keyfile keyFile --mqtt-topic /oneM2M/req/id-in/+/# /oneM2M/req/id-mn/+/# --mqtt-logging
 
-[← README](../../README.md) 
+[← README](../../../temp_docs/ACME-oneM2M-CSE/README.md) 
