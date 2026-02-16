@@ -1,0 +1,51 @@
+###############################################################################
+# Stage 1: Build dependencies
+###############################################################################
+FROM python:3.11-slim AS builder
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpq-dev gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+COPY . .
+RUN pip install --no-cache-dir --prefix=/install .
+
+###############################################################################
+# Stage 2: Production image
+###############################################################################
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+COPY --from=builder /install /usr/local
+
+# Copy data files (init, webui/web, textui CSS) that are not included in the
+# wheel because .git is absent from the Docker build context and
+# include_package_data relies on VCS tracking.
+COPY --from=builder /app/acme/init /usr/local/lib/python3.11/site-packages/acmecse/init
+COPY --from=builder /app/acme/webui/web /usr/local/lib/python3.11/site-packages/acmecse/webui/web
+COPY --from=builder /app/acme/textui/ACMETUI.tcss /usr/local/lib/python3.11/site-packages/acmecse/textui/ACMETUI.tcss
+
+RUN mkdir -p /data /defaults
+COPY tools/Docker/acme.ini /defaults/acme.ini
+
+COPY tools/Docker/runACME.sh /runACME.sh
+RUN chmod +x /runACME.sh
+
+EXPOSE 8080/tcp
+EXPOSE 8180/tcp
+EXPOSE 5683/udp
+
+CMD ["/bin/sh", "/runACME.sh"]

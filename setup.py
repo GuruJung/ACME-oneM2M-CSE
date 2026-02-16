@@ -19,8 +19,14 @@ HERE = pathlib.Path(__file__).parent
 README = (HERE / 'tools/pypi/README.md').read_text()
 
 # Find directories that are modules and have __init__.py
-directories = [d for d,n,f in os.walk('acmecse') if '__init__.py' in f]
-#print(directories)
+# The source code lives in "acme/" but we publish the package as "acmecse".
+_src_root = 'acme'
+_pkg_name = 'acmecse'
+_src_dirs = [d for d,n,f in os.walk(_src_root) if '__init__.py' in f]
+directories = [d.replace(_src_root, _pkg_name, 1) for d in _src_dirs]
+# Build a complete package_dir mapping so setuptools can find every sub-package.
+_package_dir = {d.replace(_src_root, _pkg_name, 1): d for d in _src_dirs}
+#print(directories, _package_dir)
 
 setup(
 	name=_name,
@@ -57,8 +63,8 @@ setup(
 		'python-dotenv',
 		#'python3-dtls',
 		'rdflib',
-		'requests', 
-		'rich', 
+		'requests',
+		'rich',
 		'shapely',
 		'textual==5.2.0',
 		# 'textual[syntax]',
@@ -71,6 +77,6 @@ setup(
 	long_description=README,
 	long_description_content_type='text/markdown',
 	packages = directories,
-	#package_dir={'acmecse': 'acmecse'},
+	package_dir=_package_dir,
 	url='https://acmecse.net',
 )
