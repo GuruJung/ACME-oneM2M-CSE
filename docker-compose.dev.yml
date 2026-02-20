@@ -90,6 +90,22 @@ services:
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
+  # Unit-test runner (pytest)
+  # ---------------------------------------------------------------------------
+  test:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dev
+    volumes:
+      - .:/app
+      - test_venv:/app/.venv
+      - /var/run/docker.sock:/var/run/docker.sock   # for testcontainers
+    working_dir: /app
+    command: bash -c "pip install --quiet pytest && python -m pytest tests/unit -v --tb=short"
+    profiles:
+      - test
+
+  # ---------------------------------------------------------------------------
   # Adminer (DB management UI)
   # ---------------------------------------------------------------------------
   adminer:
@@ -102,6 +118,7 @@ services:
 
 volumes:
   app_venv:
+  test_venv:
   egg_info:
   acme_data:
   postgres_data:
