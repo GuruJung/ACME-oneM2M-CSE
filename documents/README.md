@@ -97,99 +97,66 @@ ACME CSE(Common Services Entity)는 **oneM2M 표준**을 구현한 오픈 소스
 
 ## 설치
 
-### 방법 1: 소스에서 직접 실행
+### 사전 요구사항
+
+- Docker
+- Docker Compose v2
+
+### 준비
 
 ```bash
-# 저장소 클론
 git clone <repository-url>
 cd ACME-oneM2M-CSE
 
-# 가상 환경 생성 (권장)
-python -m venv .venv
-source .venv/bin/activate  # Linux/macOS
-# .venv\Scripts\activate   # Windows
-
-# 의존성 설치
-pip install -r requirements.txt
-
-# 또는 패키지로 설치
-pip install -e .
+# 기본 포트 및 DB/MQTT 설정 확인
+vi .env.docker
 ```
 
-### 방법 2: pip 패키지 설치
+현재 표준 워크플로는 호스트에 Python 패키지를 직접 설치하거나 `pip install`로 실행하지 않는다. 개발, 실행, 테스트는 모두 `docker-compose.dev.yml`, `docker-compose.prod.yml`, `scripts/*.sh`를 통해 수행한다.
 
-```bash
-pip install acmecse
-```
-
-### 방법 3: Docker Compose (개발 환경)
-
-```bash
-# 개발 환경 (PostgreSQL + Mosquitto + Zookeeper + Adminer)
-docker compose -f docker-compose.dev.yml up -d
-
-# 프로덕션 환경
-docker compose -f docker-compose.prod.yml up -d
-```
-
-(Source: [docker-compose.dev.yml](docker-compose.dev.yml))
-(Source: [docker-compose.prod.yml](docker-compose.prod.yml))
+(Source: [.env.docker](../.env.docker), [scripts/dev-up.sh](../scripts/dev-up.sh), [scripts/prod-up.sh](../scripts/prod-up.sh))
 
 ---
 
 ## 실행
 
-### 기본 실행
+### 개발 환경
 
 ```bash
-# 모듈로 실행
-python -m acme
-
-# 패키지 설치 후 실행
-acmecse
+./scripts/dev-up.sh                 # 백그라운드 시작
+./scripts/dev-up.sh -b             # 이미지 재빌드 후 시작
+./scripts/dev-up.sh -f             # 포그라운드 실행
+./scripts/dev-up.sh --service app  # 특정 서비스만 시작
+./scripts/dev-down.sh              # 종료
+./scripts/dev-down.sh -v           # 볼륨까지 삭제
 ```
 
-### 주요 커맨드라인 옵션
+### 운영 환경
 
 ```bash
-# 설정 파일 지정
-python -m acme --config myconfig.ini
-
-# HTTP 포트 변경
-python -m acme --http-port 8080
-
-# HTTPS 모드
-python -m acme --https
-
-# 데이터베이스 타입 (memory, tinydb, postgresql)
-python -m acme --db-type postgresql
-
-# 헤드리스 모드 (콘솔 UI 없음)
-python -m acme --headless
-
-# Text UI 모드
-python -m acme --textui
-
-# 로그 레벨
-python -m acme --log-level debug
-
-# 프로토콜 활성화/비활성화
-python -m acme --mqtt --no-coap --ws
-
-# 원격 CSE 연동
-python -m acme --remote-cse
-
-# DB 초기화 후 시작
-python -m acme --db-reset
-
-# 런타임 데이터 디렉토리 지정
-python -m acme --base-directory /data
-
-# Zookeeper 기반 분산 설정
-python -m acme --config-zk-host localhost --config-zk-root /acme
+./scripts/prod-up.sh
+./scripts/prod-up.sh -b
+./scripts/prod-up.sh -f
+./scripts/prod-down.sh
+./scripts/prod-down.sh -v
 ```
 
-(Source: [acme/__main__.py](acme/__main__.py), [parseArgs](parseArgs))
+### 컨테이너 내부 점검
+
+```bash
+docker compose -f docker-compose.dev.yml --env-file .env.docker exec app python -m acme --help
+docker compose -f docker-compose.dev.yml --env-file .env.docker exec app python -m acme --config myconfig.ini
+```
+
+### 실행 후 접근
+
+| 항목 | 주소 |
+|---|---|
+| HTTP CSE | `http://localhost:8080` |
+| HTTPS CSE | `https://localhost:8180` |
+| Adminer (개발 환경) | `http://localhost:8081` |
+
+(Source: [scripts/dev-up.sh](../scripts/dev-up.sh), [scripts/prod-up.sh](../scripts/prod-up.sh), [.env.docker](../.env.docker))
 
 ---
 
@@ -399,3 +366,9 @@ ACME-oneM2M-CSE/
 | **FanOutPoint (fopt)** | 그룹의 가상 자식 리소스. 이 리소스에 대한 요청은 그룹의 모든 멤버에게 전달된다. |
 | **BackgroundWorkerPool** | 비동기 백그라운드 작업을 관리하는 스레드 풀. |
 | **ACMEScript** | ACME CSE 내장 스크립트 언어. S-Expression 기반으로 리소스 CRUD 등을 자동화할 수 있다. |
+
+---
+
+## 현재는 필요 없는 파일
+
+- `tools/Docker/Dockerfile`: 현재 표준 `scripts/*.sh` + `docker-compose.dev.yml` / `docker-compose.prod.yml` 흐름에서는 사용하지 않는다.
